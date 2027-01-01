@@ -167,5 +167,15 @@ if (snap.missing) {
   console.log(`  PASS golden snapshot: ${snap.checked} state/type/income values match verified baseline`);
 }
 
+// Article <-> calculator consistency guard (prose figures must match the engine)
+const artCheck = require('./article-check.cjs').check();
+if (artCheck.problems.length) {
+  fail += artCheck.problems.length;
+  console.log(`  FAIL article consistency: ${artCheck.problems.length} of ${artCheck.checked} state articles drifted from the calculator:`);
+  for (const p of artCheck.problems.slice(0, 15)) console.log('    ' + p);
+} else {
+  console.log(`  PASS article consistency: ${artCheck.checked} state articles match the calculator`);
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
